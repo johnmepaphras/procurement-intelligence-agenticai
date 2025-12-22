@@ -2,43 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ProcuraIQ Design System - Enterprise Procurement UI
-   All colors are HSL for consistency and theming.
-*/
+/* ============================================
+   ProcuraIQ Design System
+   Enterprise Procurement UI - Tailwind v4
+   All colors are HSL for consistency.
+   ============================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @layer base {
   :root {
-    /* Core palette - Professional blue-slate enterprise theme */
+    /* ========== Core Palette ========== */
+    /* Neutral-heavy enterprise theme with subtle blue accent */
     --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    --foreground: 220 25% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 220 25% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 220 25% 10%;
 
-    /* Primary - Deep enterprise blue */
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
+    /* Primary - Subtle enterprise blue (not playful) */
+    --primary: 220 70% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Secondary - Neutral slate */
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
+    /* Secondary - Neutral slate for UI chrome */
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 220 25% 10%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    /* Muted - For subtle backgrounds and disabled states */
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 10% 46%;
 
-    --accent: 210 40% 96%;
-    --accent-foreground: 222 47% 11%;
+    /* Accent - Slightly warmer for highlights */
+    --accent: 220 14% 93%;
+    --accent-foreground: 220 25% 10%;
 
-    /* Semantic colors */
-    --destructive: 0 84% 60%;
+    /* ========== Semantic Colors ========== */
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 76% 36%;
+    --success: 142 71% 35%;
     --success-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;
@@ -47,67 +52,76 @@
     --info: 199 89% 48%;
     --info-foreground: 0 0% 100%;
 
-    /* AI confidence indicators */
-    --confidence-high: 142 76% 36%;
+    /* ========== AI Confidence Indicators ========== */
+    --confidence-high: 142 71% 35%;
     --confidence-medium: 38 92% 50%;
-    --confidence-low: 0 84% 60%;
+    --confidence-low: 0 72% 51%;
 
-    /* Status colors */
+    /* ========== Status Colors ========== */
     --status-new: 199 89% 48%;
     --status-pending: 38 92% 50%;
-    --status-approved: 142 76% 36%;
-    --status-rejected: 0 84% 60%;
+    --status-approved: 142 71% 35%;
+    --status-rejected: 0 72% 51%;
     --status-consolidated: 262 83% 58%;
+    --status-draft: 220 10% 46%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
+    /* ========== Borders & Inputs ========== */
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 220 70% 50%;
 
     --radius: 0.5rem;
 
-    /* Sidebar */
+    /* ========== Sidebar (Dark) ========== */
     --sidebar-background: 222 47% 11%;
     --sidebar-foreground: 210 40% 96%;
-    --sidebar-primary: 221 83% 53%;
+    --sidebar-primary: 220 70% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent: 220 30% 18%;
     --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 221 83% 53%;
-    --sidebar-muted: 215 16% 47%;
+    --sidebar-border: 220 30% 18%;
+    --sidebar-ring: 220 70% 55%;
+    --sidebar-muted: 220 15% 55%;
 
-    /* Chart colors */
-    --chart-1: 221 83% 53%;
-    --chart-2: 142 76% 36%;
+    /* ========== Chart Colors ========== */
+    --chart-1: 220 70% 50%;
+    --chart-2: 142 71% 35%;
     --chart-3: 38 92% 50%;
     --chart-4: 262 83% 58%;
-    --chart-5: 0 84% 60%;
+    --chart-5: 0 72% 51%;
+
+    /* ========== Table Styles ========== */
+    --table-header-bg: 220 14% 96%;
+    --table-row-hover: 220 14% 97%;
+    --table-border: 220 13% 91%;
   }
 
   .dark {
+    /* ========== Core Palette - Dark ========== */
     --background: 222 47% 6%;
     --foreground: 210 40% 98%;
 
     --card: 222 47% 8%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222 47% 8%;
+    --popover: 222 47% 10%;
     --popover-foreground: 210 40% 98%;
 
     --primary: 217 91% 60%;
     --primary-foreground: 222 47% 6%;
 
-    --secondary: 217 33% 17%;
+    --secondary: 220 30% 15%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 220 30% 15%;
+    --muted-foreground: 220 15% 60%;
 
-    --accent: 217 33% 17%;
+    --accent: 220 30% 18%;
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
+    /* ========== Semantic Colors - Dark ========== */
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 0 0% 100%;
 
     --success: 142 71% 45%;
     --success-foreground: 0 0% 100%;
@@ -115,91 +129,222 @@
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 0%;
 
-    --info: 199 89% 48%;
+    --info: 199 89% 55%;
     --info-foreground: 0 0% 100%;
 
-    /* AI confidence indicators - dark mode */
+    /* ========== AI Confidence - Dark ========== */
     --confidence-high: 142 71% 45%;
     --confidence-medium: 38 92% 50%;
     --confidence-low: 0 63% 50%;
 
-    /* Status colors - dark mode */
-    --status-new: 199 89% 48%;
+    /* ========== Status Colors - Dark ========== */
+    --status-new: 199 89% 55%;
     --status-pending: 38 92% 50%;
     --status-approved: 142 71% 45%;
     --status-rejected: 0 63% 50%;
-    --status-consolidated: 262 83% 58%;
+    --status-consolidated: 262 83% 65%;
+    --status-draft: 220 15% 55%;
 
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
+    /* ========== Borders & Inputs - Dark ========== */
+    --border: 220 30% 18%;
+    --input: 220 30% 18%;
     --ring: 217 91% 60%;
 
-    /* Sidebar - dark */
+    /* ========== Sidebar - Dark ========== */
     --sidebar-background: 222 47% 4%;
     --sidebar-foreground: 210 40% 96%;
     --sidebar-primary: 217 91% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 33% 12%;
+    --sidebar-accent: 220 30% 12%;
     --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 217 33% 12%;
+    --sidebar-border: 220 30% 12%;
     --sidebar-ring: 217 91% 60%;
-    --sidebar-muted: 215 20% 50%;
+    --sidebar-muted: 220 15% 50%;
 
-    /* Chart colors - dark */
+    /* ========== Chart Colors - Dark ========== */
     --chart-1: 217 91% 60%;
     --chart-2: 142 71% 45%;
     --chart-3: 38 92% 50%;
-    --chart-4: 262 83% 58%;
+    --chart-4: 262 83% 65%;
     --chart-5: 0 63% 50%;
+
+    /* ========== Table Styles - Dark ========== */
+    --table-header-bg: 220 30% 12%;
+    --table-row-hover: 220 30% 10%;
+    --table-border: 220 30% 18%;
   }
 }
 
+/* ============================================
+   Base Styles & Typography
+   ============================================ */
 @layer base {
   * {
     @apply border-border;
   }
 
+  html {
+    @apply scroll-smooth;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    font-variation-settings: "opsz" 32;
   }
 
-  /* Enterprise typography */
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold tracking-tight;
+  /* Typography Scale - Professional Sans-serif */
+  h1 {
+    @apply text-2xl font-bold tracking-tight;
+    /* 24px - Page titles */
   }
 
-  /* Monospace for data/codes */
-  .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+  h2 {
+    @apply text-xl font-semibold tracking-tight;
+    /* 20px - Section headers */
+  }
+
+  h3 {
+    @apply text-lg font-semibold;
+    /* 18px - Card titles */
+  }
+
+  h4 {
+    @apply text-base font-semibold;
+    /* 16px - Subsection headers */
+  }
+
+  h5 {
+    @apply text-sm font-semibold;
+    /* 14px - Minor headers */
+  }
+
+  h6 {
+    @apply text-xs font-semibold uppercase tracking-wide;
+    /* 12px - Labels/overlines */
+  }
+
+  /* Monospace for data, codes, IDs */
+  .font-mono,
+  code,
+  pre {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  /* Focus visible styles for accessibility */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 }
 
-@layer utilities {
-  /* Confidence score gradients */
-  .confidence-gradient-high {
-    @apply bg-gradient-to-r from-green-500/20 to-green-500/5;
-  }
-  
-  .confidence-gradient-medium {
-    @apply bg-gradient-to-r from-yellow-500/20 to-yellow-500/5;
-  }
-  
-  .confidence-gradient-low {
-    @apply bg-gradient-to-r from-red-500/20 to-red-500/5;
+/* ============================================
+   Component Layer - Reusable Patterns
+   ============================================ */
+@layer components {
+  /* ========== Table Styles ========== */
+  .table-enterprise {
+    @apply w-full text-sm;
   }
 
-  /* Data-dense table styles */
-  .table-dense {
-    @apply text-sm;
+  .table-enterprise thead {
+    @apply bg-[hsl(var(--table-header-bg))] sticky top-0 z-10;
   }
 
+  .table-enterprise th {
+    @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground;
+  }
+
+  .table-enterprise td {
+    @apply px-4 py-3 border-b border-[hsl(var(--table-border))];
+  }
+
+  .table-enterprise tbody tr {
+    @apply transition-colors hover:bg-[hsl(var(--table-row-hover))];
+  }
+
+  /* Dense table variant */
   .table-dense th,
   .table-dense td {
     @apply px-3 py-2;
   }
 
-  /* Scrollbar styling */
+  /* ========== Card Patterns ========== */
+  .card-interactive {
+    @apply transition-all duration-200 hover:shadow-md hover:border-primary/20;
+  }
+
+  /* ========== Page Layout ========== */
+  .page-header {
+    @apply flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6;
+  }
+
+  .page-title {
+    @apply text-2xl font-bold tracking-tight;
+  }
+
+  .page-description {
+    @apply text-muted-foreground;
+  }
+
+  /* ========== Section Spacing ========== */
+  .section-spacing {
+    @apply space-y-6;
+  }
+
+  .section-spacing-sm {
+    @apply space-y-4;
+  }
+
+  .section-spacing-lg {
+    @apply space-y-8;
+  }
+
+  /* ========== Grid Layouts ========== */
+  .grid-kpi {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-4;
+  }
+
+  .grid-cards {
+    @apply grid gap-6 lg:grid-cols-2;
+  }
+
+  .grid-cards-3 {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+}
+
+/* ============================================
+   Utility Layer - Helper Classes
+   ============================================ */
+@layer utilities {
+  /* ========== Confidence Gradients ========== */
+  .confidence-gradient-high {
+    @apply bg-gradient-to-r from-success/15 to-success/5;
+  }
+  
+  .confidence-gradient-medium {
+    @apply bg-gradient-to-r from-warning/15 to-warning/5;
+  }
+  
+  .confidence-gradient-low {
+    @apply bg-gradient-to-r from-destructive/15 to-destructive/5;
+  }
+
+  /* ========== Text Utilities ========== */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-data {
+    @apply font-mono text-sm tabular-nums;
+  }
+
+  .text-label {
+    @apply text-xs font-medium uppercase tracking-wide text-muted-foreground;
+  }
+
+  /* ========== Scrollbar Styling ========== */
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
@@ -221,5 +366,40 @@
 
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background-color: hsl(var(--muted-foreground) / 0.5);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ========== Animation Utilities ========== */
+  .animate-in {
+    animation: animate-in 0.2s ease-out;
+  }
+
+  @keyframes animate-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ========== High Contrast Mode ========== */
+  .high-contrast {
+    --foreground: 0 0% 0%;
+    --muted-foreground: 0 0% 25%;
+  }
+
+  .dark .high-contrast {
+    --foreground: 0 0% 100%;
+    --muted-foreground: 0 0% 75%;
   }
 }
