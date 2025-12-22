@@ -392,6 +392,58 @@
     }
   }
 
+  /* ========== Micro-interactions ========== */
+  .hover-lift {
+    @apply transition-all duration-200;
+  }
+
+  .hover-lift:hover {
+    @apply -translate-y-0.5 shadow-md;
+  }
+
+  .hover-glow {
+    @apply transition-all duration-200;
+  }
+
+  .hover-glow:hover {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.15);
+  }
+
+  .press-effect {
+    @apply transition-transform duration-75;
+  }
+
+  .press-effect:active {
+    @apply scale-[0.98];
+  }
+
+  .interactive-card {
+    @apply transition-all duration-200 hover:shadow-md hover:border-primary/20 cursor-pointer;
+  }
+
+  .interactive-card:focus-visible {
+    @apply ring-2 ring-ring ring-offset-2 ring-offset-background outline-none;
+  }
+
+  /* ========== Focus Ring Utilities ========== */
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  .focus-ring-inset {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+  }
+
+  /* ========== Selection Styles ========== */
+  .selected-item {
+    @apply bg-primary/5 border-primary/30;
+  }
+
+  .selected-item::before {
+    content: '';
+    @apply absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l;
+  }
+
   /* ========== High Contrast Mode ========== */
   .high-contrast {
     --foreground: 0 0% 0%;
@@ -401,5 +453,23 @@
   .dark .high-contrast {
     --foreground: 0 0% 100%;
     --muted-foreground: 0 0% 75%;
+  }
+
+  /* ========== Reduced Motion ========== */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* ========== Print Styles ========== */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
   }
 }
