@@ -56,8 +56,8 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  // Default to buyer role for demo
-  const [user, setUser] = useState<User | null>(MOCK_USERS.buyer);
+  // Start with no user - require login
+  const [user, setUser] = useState<User | null>(null);
 
   const isAuthenticated = user !== null;
 
