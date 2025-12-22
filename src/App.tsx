@@ -16,6 +16,7 @@ import Analytics from "./pages/Analytics";
 import AuditTrail from "./pages/AuditTrail";
 import Settings from "./pages/Settings";
 import Help from "./pages/Help";
+import Feedback from "./pages/Feedback";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -37,8 +38,9 @@ const App = () => (
                 <Route path="/consolidations" element={<Consolidations />} />
                 <Route path="/approvals" element={<Approvals />} />
                 <Route path="/analytics" element={<Analytics />} />
-                <Route path="/audit" element={<AuditTrail />} />
-                <Route path="/settings" element={<Settings />} />
+              <Route path="/audit" element={<AuditTrail />} />
+              <Route path="/feedback" element={<Feedback />} />
+              <Route path="/settings" element={<Settings />} />
                 <Route path="/help" element={<Help />} />
               </Route>
               <Route path="*" element={<NotFound />} />
