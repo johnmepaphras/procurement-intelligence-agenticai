@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AppLayout } from "@/components/layout";
 
+import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Requisitions from "./pages/Requisitions";
 import Consolidations from "./pages/Consolidations";
@@ -28,8 +29,10 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
+              <Route path="/login" element={<Login />} />
               <Route element={<AppLayout />}>
                 <Route path="/" element={<Dashboard />} />
+                <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/requisitions" element={<Requisitions />} />
                 <Route path="/consolidations" element={<Consolidations />} />
                 <Route path="/approvals" element={<Approvals />} />
