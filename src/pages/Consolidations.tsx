@@ -22,13 +22,19 @@ import {
   Info,
   GitMerge,
   GitBranch,
+  ArrowRight,
+  MinusCircle,
+  MoreVertical,
+  ExternalLink,
+  Users,
+  CheckCircle2,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { Progress } from '@/components/ui/progress';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Select,
   SelectContent,
@@ -37,10 +43,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import {
   Tooltip,
   TooltipContent,
@@ -51,142 +60,216 @@ import { cn } from '@/lib/utils';
 // Mock consolidation data with full details
 const MOCK_CONSOLIDATIONS = [
   {
-    id: 'CG-001',
-    name: 'Electrical Components Batch',
-    icon: Zap,
-    iconBg: 'bg-blue-500/20',
-    iconColor: 'text-blue-400',
-    plants: 2,
-    quantity: '85',
-    totalValue: 45000,
-    savings: 5400,
-    confidence: 92,
-    category: 'Electrical',
-    urgency: 'normal',
-    status: 'ready',
-    deliveryStart: '2024-02-15',
-    deliveryEnd: '2024-02-22',
-    prs: [
-      { id: 'PR-2024-001', item: 'Industrial Servo Motor', plant: 'PLANT-A', value: 12500 },
-      { id: 'PR-2024-005', item: 'PLC Controller', plant: 'PLANT-B', value: 15000 },
-      { id: 'PR-2024-007', item: 'Variable Frequency Drive', plant: 'PLANT-A', value: 17500 },
-    ],
-    rationale: [
-      { type: 'vendor', label: 'Vendor Capability', score: 95, description: 'All items can be sourced from 3 common vendors: Siemens, ABB, Schneider Electric' },
-      { type: 'category', label: 'Category Match', score: 100, description: 'Items belong to the same category: Electrical Components' },
-      { type: 'delivery', label: 'Delivery Alignment', score: 88, description: 'Delivery dates are within a 7-day window, allowing consolidated shipping' },
-    ],
-    suggestedVendors: ['Siemens AG', 'ABB Ltd', 'Schneider Electric'],
-  },
-  {
-    id: 'CG-002',
-    name: 'Raw Materials Q1',
-    icon: Package,
-    iconBg: 'bg-amber-500/20',
-    iconColor: 'text-amber-400',
-    plants: 3,
-    quantity: '1,000',
-    totalValue: 128000,
-    savings: 15360,
-    confidence: 87,
-    category: 'Raw Materials',
-    urgency: 'high',
-    status: 'review',
-    deliveryStart: '2024-02-20',
-    deliveryEnd: '2024-02-28',
-    prs: [
-      { id: 'PR-2024-002', item: 'Steel Sheet 4x8', plant: 'PLANT-B', value: 45000 },
-      { id: 'PR-2024-008', item: 'Aluminum Extrusion', plant: 'PLANT-A', value: 38000 },
-      { id: 'PR-2024-009', item: 'Steel Tubing', plant: 'PLANT-C', value: 45000 },
-    ],
-    rationale: [
-      { type: 'vendor', label: 'Vendor Capability', score: 85, description: 'Historical data shows 85% of these items sourced from ArcelorMittal and Alcoa' },
-      { type: 'category', label: 'Category Match', score: 100, description: 'All items classified as Raw Materials - Metals' },
-      { type: 'delivery', label: 'Delivery Alignment', score: 78, description: 'Delivery window spans 8 days - acceptable for consolidation' },
-    ],
-    suggestedVendors: ['ArcelorMittal', 'Alcoa Corporation', 'Nucor Steel'],
-  },
-  {
-    id: 'CG-003',
-    name: 'Industrial Safety Gloves (Size L)',
-    icon: AlertTriangle,
-    iconBg: 'bg-orange-500/20',
-    iconColor: 'text-orange-400',
-    plants: 2,
-    quantity: '500',
-    totalValue: 8500,
-    savings: 850,
-    confidence: 72,
-    category: 'Safety',
-    urgency: 'high',
-    status: 'review',
-    deliveryStart: '2024-02-18',
-    deliveryEnd: '2024-02-25',
-    prs: [
-      { id: 'PR-2024-010', item: 'Safety Gloves Large', plant: 'PLANT-A', value: 4500 },
-      { id: 'PR-2024-011', item: 'Safety Gloves Large', plant: 'PLANT-C', value: 4000 },
-    ],
-    rationale: [
-      { type: 'vendor', label: 'Vendor Capability', score: 70, description: 'Limited vendor options for specific safety certifications' },
-      { type: 'category', label: 'Category Match', score: 100, description: 'All items are PPE safety equipment' },
-      { type: 'delivery', label: 'Delivery Alignment', score: 65, description: 'Delivery dates span 7 days' },
-    ],
-    suggestedVendors: ['3M Safety', 'Honeywell Safety'],
-  },
-  {
-    id: 'CG-004',
-    name: 'Hydraulic Fluid Type B',
-    icon: Beaker,
-    iconBg: 'bg-slate-500/20',
-    iconColor: 'text-slate-400',
-    plants: 2,
-    quantity: '200L',
-    totalValue: 2400,
-    savings: 120,
-    confidence: 65,
-    category: 'Consumables',
-    urgency: 'low',
-    status: 'review',
-    deliveryStart: '2024-03-01',
-    deliveryEnd: '2024-03-10',
-    prs: [
-      { id: 'PR-2024-012', item: 'Hydraulic Fluid 10W', plant: 'PLANT-B', value: 1200 },
-      { id: 'PR-2024-013', item: 'Hydraulic Fluid 10W', plant: 'PLANT-D', value: 1200 },
-    ],
-    rationale: [
-      { type: 'vendor', label: 'Vendor Capability', score: 60, description: 'Multiple vendors available, price comparison recommended' },
-      { type: 'category', label: 'Category Match', score: 100, description: 'Same product type across locations' },
-      { type: 'delivery', label: 'Delivery Alignment', score: 55, description: 'Delivery window of 9 days may affect shipping costs' },
-    ],
-    suggestedVendors: ['Shell Lubricants', 'Mobil Industrial'],
-  },
-  {
-    id: 'CG-005',
-    name: 'Stainless Steel Bolts (12mm)',
+    id: 'CG-4921',
+    name: 'Industrial Fasteners Category',
     icon: Settings2,
     iconBg: 'bg-blue-500/20',
     iconColor: 'text-blue-400',
     plants: 3,
-    quantity: '15,000',
-    totalValue: 24800,
-    savings: 12400,
+    quantity: '85',
+    totalValue: 45200,
+    savings: 5400,
+    savingsPercent: 12,
+    vendorOverlap: 98,
+    confidence: 92,
+    category: 'Raw Materials',
+    urgency: 'normal',
+    status: 'pending',
+    deliveryStart: '2024-02-15',
+    deliveryEnd: '2024-02-22',
+    createdBy: 'AI Assistant',
+    itemCount: 8,
+    confidenceBreakdown: {
+      vendorCapability: { score: 45, positive: true },
+      categoryMatch: { score: 30, positive: true },
+      dateAlignment: { score: -5, positive: false },
+    },
+    topVendors: [
+      { name: 'Grainger Inc.', code: 'GR', fulfillment: 100 },
+      { name: 'MSC Industrial', code: 'MS', fulfillment: 100 },
+    ],
+    potentialConflict: {
+      hasConflict: true,
+      prId: 'PR-102',
+      message: 'One item in this group has a requested delivery date that is 4 days earlier than the group average. This may incur expedite fees if consolidated.',
+    },
+    prs: [
+      { id: 'PR-102', item: 'Hex Bolt M12 × 50mm', subtext: 'Steel, Zinc Plated', requester: 'J. Doe', requesterCode: 'JD', plant: 'Plant A - Austin', qty: 5000, delivery: 'Oct 12', hasWarning: true },
+      { id: 'PR-105', item: 'Hex Bolt M12 × 50mm', subtext: 'Steel, Zinc Plated', requester: 'S. Miller', requesterCode: 'SM', plant: 'Plant B - Dallas', qty: 2500, delivery: 'Oct 16', hasWarning: false },
+      { id: 'PR-108', item: 'Washer M12 Flat', subtext: 'Stainless Steel', requester: 'R. Khan', requesterCode: 'RK', plant: 'Plant A - Austin', qty: 10000, delivery: 'Oct 16', hasWarning: false },
+      { id: 'PR-112', item: 'Lock Nut M12', subtext: 'Nylon Insert', requester: 'A. Lee', requesterCode: 'AL', plant: 'Plant C - Houston', qty: 1200, delivery: 'Oct 18', hasWarning: false },
+    ],
+    rationale: [
+      { type: 'vendor', label: 'Vendor Capability', score: 95, description: 'All items can be sourced from 3 common vendors' },
+      { type: 'category', label: 'Category Match', score: 100, description: 'Items belong to the same category' },
+      { type: 'delivery', label: 'Delivery Alignment', score: 88, description: 'Delivery dates are within a 7-day window' },
+    ],
+    suggestedVendors: ['Grainger Inc.', 'MSC Industrial', 'Fastenal'],
+  },
+  {
+    id: 'CG-4922',
+    name: 'Electrical Components Batch',
+    icon: Zap,
+    iconBg: 'bg-yellow-500/20',
+    iconColor: 'text-yellow-400',
+    plants: 2,
+    quantity: '120',
+    totalValue: 78500,
+    savings: 9420,
+    savingsPercent: 12,
+    vendorOverlap: 85,
+    confidence: 87,
+    category: 'Electrical',
+    urgency: 'high',
+    status: 'pending',
+    deliveryStart: '2024-02-20',
+    deliveryEnd: '2024-02-28',
+    createdBy: 'AI Assistant',
+    itemCount: 5,
+    confidenceBreakdown: {
+      vendorCapability: { score: 38, positive: true },
+      categoryMatch: { score: 35, positive: true },
+      dateAlignment: { score: 14, positive: true },
+    },
+    topVendors: [
+      { name: 'Siemens AG', code: 'SI', fulfillment: 95 },
+      { name: 'ABB Ltd', code: 'AB', fulfillment: 90 },
+    ],
+    potentialConflict: null,
+    prs: [
+      { id: 'PR-201', item: 'Industrial Servo Motor', subtext: '5HP, 1800RPM', requester: 'J. Smith', requesterCode: 'JS', plant: 'Plant A - Austin', qty: 25, delivery: 'Oct 20', hasWarning: false },
+      { id: 'PR-205', item: 'PLC Controller', subtext: '24 I/O Module', requester: 'M. Johnson', requesterCode: 'MJ', plant: 'Plant B - Dallas', qty: 10, delivery: 'Oct 22', hasWarning: false },
+    ],
+    rationale: [
+      { type: 'vendor', label: 'Vendor Capability', score: 85, description: 'Historical data shows 85% of items from 2 vendors' },
+      { type: 'category', label: 'Category Match', score: 100, description: 'All items classified as Electrical Components' },
+      { type: 'delivery', label: 'Delivery Alignment', score: 78, description: 'Delivery window spans 8 days' },
+    ],
+    suggestedVendors: ['Siemens AG', 'ABB Ltd', 'Schneider Electric'],
+  },
+  {
+    id: 'CG-4923',
+    name: 'Safety Equipment Bundle',
+    icon: AlertTriangle,
+    iconBg: 'bg-orange-500/20',
+    iconColor: 'text-orange-400',
+    plants: 4,
+    quantity: '2,500',
+    totalValue: 18200,
+    savings: 2184,
+    savingsPercent: 12,
+    vendorOverlap: 72,
+    confidence: 74,
+    category: 'Safety',
+    urgency: 'normal',
+    status: 'review',
+    deliveryStart: '2024-02-18',
+    deliveryEnd: '2024-02-25',
+    createdBy: 'AI Assistant',
+    itemCount: 6,
+    confidenceBreakdown: {
+      vendorCapability: { score: 28, positive: true },
+      categoryMatch: { score: 35, positive: true },
+      dateAlignment: { score: 11, positive: true },
+    },
+    topVendors: [
+      { name: '3M Safety', code: '3M', fulfillment: 100 },
+      { name: 'Honeywell', code: 'HW', fulfillment: 85 },
+    ],
+    potentialConflict: null,
+    prs: [
+      { id: 'PR-310', item: 'Safety Gloves (L)', subtext: 'Cut Resistant, Level 5', requester: 'T. Wilson', requesterCode: 'TW', plant: 'Plant A - Austin', qty: 500, delivery: 'Oct 18', hasWarning: false },
+      { id: 'PR-311', item: 'Safety Goggles', subtext: 'Anti-Fog, UV Protection', requester: 'K. Brown', requesterCode: 'KB', plant: 'Plant C - Houston', qty: 200, delivery: 'Oct 20', hasWarning: false },
+    ],
+    rationale: [
+      { type: 'vendor', label: 'Vendor Capability', score: 70, description: 'Limited vendor options for certifications' },
+      { type: 'category', label: 'Category Match', score: 100, description: 'All items are PPE safety equipment' },
+      { type: 'delivery', label: 'Delivery Alignment', score: 65, description: 'Delivery dates span 7 days' },
+    ],
+    suggestedVendors: ['3M Safety', 'Honeywell Safety', 'Ansell'],
+  },
+  {
+    id: 'CG-4924',
+    name: 'Consumables Monthly Order',
+    icon: Beaker,
+    iconBg: 'bg-emerald-500/20',
+    iconColor: 'text-emerald-400',
+    plants: 2,
+    quantity: '800L',
+    totalValue: 12400,
+    savings: 1488,
+    savingsPercent: 12,
+    vendorOverlap: 92,
+    confidence: 89,
+    category: 'Consumables',
+    urgency: 'low',
+    status: 'ready',
+    deliveryStart: '2024-03-01',
+    deliveryEnd: '2024-03-05',
+    createdBy: 'AI Assistant',
+    itemCount: 4,
+    confidenceBreakdown: {
+      vendorCapability: { score: 40, positive: true },
+      categoryMatch: { score: 35, positive: true },
+      dateAlignment: { score: 14, positive: true },
+    },
+    topVendors: [
+      { name: 'Shell Lubricants', code: 'SH', fulfillment: 100 },
+      { name: 'Mobil Industrial', code: 'MI', fulfillment: 95 },
+    ],
+    potentialConflict: null,
+    prs: [
+      { id: 'PR-401', item: 'Hydraulic Fluid 10W', subtext: 'ISO 32, 20L Drum', requester: 'R. Davis', requesterCode: 'RD', plant: 'Plant B - Dallas', qty: 400, delivery: 'Mar 1', hasWarning: false },
+      { id: 'PR-402', item: 'Industrial Lubricant', subtext: 'Multi-Purpose, 5L', requester: 'L. Garcia', requesterCode: 'LG', plant: 'Plant D - Phoenix', qty: 400, delivery: 'Mar 3', hasWarning: false },
+    ],
+    rationale: [
+      { type: 'vendor', label: 'Vendor Capability', score: 92, description: 'Multiple vendors available with good pricing' },
+      { type: 'category', label: 'Category Match', score: 100, description: 'Same product type across locations' },
+      { type: 'delivery', label: 'Delivery Alignment', score: 95, description: 'Delivery window of 4 days - optimal' },
+    ],
+    suggestedVendors: ['Shell Lubricants', 'Mobil Industrial', 'Castrol'],
+  },
+  {
+    id: 'CG-4925',
+    name: 'Precision Bearings Order',
+    icon: Settings2,
+    iconBg: 'bg-purple-500/20',
+    iconColor: 'text-purple-400',
+    plants: 3,
+    quantity: '450',
+    totalValue: 34800,
+    savings: 4176,
+    savingsPercent: 12,
+    vendorOverlap: 95,
     confidence: 94,
     category: 'Raw Materials',
     urgency: 'normal',
     status: 'ready',
     deliveryStart: '2024-02-10',
-    deliveryEnd: '2024-02-15',
+    deliveryEnd: '2024-02-14',
+    createdBy: 'AI Assistant',
+    itemCount: 3,
+    confidenceBreakdown: {
+      vendorCapability: { score: 48, positive: true },
+      categoryMatch: { score: 35, positive: true },
+      dateAlignment: { score: 11, positive: true },
+    },
+    topVendors: [
+      { name: 'SKF Bearings', code: 'SK', fulfillment: 100 },
+      { name: 'NSK Ltd', code: 'NS', fulfillment: 100 },
+    ],
+    potentialConflict: null,
     prs: [
-      { id: 'PR-2024-014', item: 'SS Bolts M12x50', plant: 'PLANT-A', value: 8500 },
-      { id: 'PR-2024-015', item: 'SS Bolts M12x50', plant: 'PLANT-B', value: 9300 },
-      { id: 'PR-2024-016', item: 'SS Bolts M12x75', plant: 'PLANT-C', value: 7000 },
+      { id: 'PR-501', item: 'Ball Bearing 50mm', subtext: '6210-2RS, Sealed', requester: 'P. Martinez', requesterCode: 'PM', plant: 'Plant A - Austin', qty: 150, delivery: 'Feb 10', hasWarning: false },
+      { id: 'PR-502', item: 'Roller Bearing 75mm', subtext: 'Tapered, Heavy Duty', requester: 'S. Lee', requesterCode: 'SL', plant: 'Plant B - Dallas', qty: 200, delivery: 'Feb 12', hasWarning: false },
+      { id: 'PR-503', item: 'Thrust Bearing 40mm', subtext: '51108, Single Row', requester: 'J. Kim', requesterCode: 'JK', plant: 'Plant C - Houston', qty: 100, delivery: 'Feb 14', hasWarning: false },
     ],
     rationale: [
-      { type: 'vendor', label: 'Vendor Capability', score: 98, description: 'Standard fasteners available from 5+ approved vendors' },
-      { type: 'category', label: 'Category Match', score: 100, description: 'All items are stainless steel fasteners' },
-      { type: 'delivery', label: 'Delivery Alignment', score: 92, description: 'Delivery dates within 5-day window - optimal for consolidation' },
+      { type: 'vendor', label: 'Vendor Capability', score: 98, description: 'Standard bearings from 5+ approved vendors' },
+      { type: 'category', label: 'Category Match', score: 100, description: 'All items are precision bearings' },
+      { type: 'delivery', label: 'Delivery Alignment', score: 92, description: 'Delivery within 4-day window - optimal' },
     ],
-    suggestedVendors: ['Fastenal', 'Grainger', 'McMaster-Carr'],
+    suggestedVendors: ['SKF Bearings', 'NSK Ltd', 'Timken'],
   },
 ];
 
@@ -204,31 +287,49 @@ function getConfidenceColor(score: number) {
   return 'bg-slate-500';
 }
 
-function ConfidenceBadge({ score }: { score: number }) {
-  const level = getConfidenceLevel(score);
-  
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        'gap-1.5 font-medium border-0 px-3 py-1',
-        level === 'high' && 'bg-emerald-500/10 text-emerald-400',
-        level === 'medium' && 'bg-amber-500/10 text-amber-400',
-        level === 'low' && 'bg-slate-500/10 text-slate-400'
-      )}
-    >
-      {level === 'high' && <ShieldCheck className="h-3.5 w-3.5" />}
-      {level === 'medium' && <AlertTriangle className="h-3.5 w-3.5" />}
-      {level === 'low' && <HelpCircle className="h-3.5 w-3.5" />}
-      {score}% Confidence
-    </Badge>
-  );
-}
-
 interface FilterChip {
   key: string;
   label: string;
   value: string;
+}
+
+// Circular Progress Component
+function CircularProgress({ value, size = 56 }: { value: number; size?: number }) {
+  const strokeWidth = 4;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = radius * 2 * Math.PI;
+  const offset = circumference - (value / 100) * circumference;
+  
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg className="transform -rotate-90" width={size} height={size}>
+        <circle
+          className="text-muted"
+          strokeWidth={strokeWidth}
+          stroke="currentColor"
+          fill="transparent"
+          r={radius}
+          cx={size / 2}
+          cy={size / 2}
+        />
+        <circle
+          className="text-primary transition-all duration-500"
+          strokeWidth={strokeWidth}
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          stroke="currentColor"
+          fill="transparent"
+          r={radius}
+          cx={size / 2}
+          cy={size / 2}
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-sm font-bold">{value}%</span>
+      </div>
+    </div>
+  );
 }
 
 export default function Consolidations() {
@@ -292,9 +393,12 @@ export default function Consolidations() {
 
   const getStatusConfig = (status: string) => {
     if (status === 'ready') {
-      return { label: 'Ready for Review', class: 'text-primary border-primary/30' };
+      return { label: 'Ready', class: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' };
     }
-    return { label: 'Needs Review', class: 'text-amber-500 border-amber-500/30' };
+    if (status === 'review') {
+      return { label: 'Needs Review', class: 'bg-amber-500/10 text-amber-400 border-amber-500/30' };
+    }
+    return { label: 'Pending Review', class: 'bg-amber-500/10 text-amber-400 border-amber-500/30' };
   };
 
   return (
@@ -384,12 +488,11 @@ export default function Consolidations() {
           <SelectContent className="bg-popover">
             <SelectItem value="all">Plant: All</SelectItem>
             <SelectItem value="Austin">Austin</SelectItem>
-            <SelectItem value="Berlin">Berlin</SelectItem>
+            <SelectItem value="Dallas">Dallas</SelectItem>
             <SelectItem value="Houston">Houston</SelectItem>
           </SelectContent>
         </Select>
 
-        {/* Active Category Filter Chip */}
         {activeFilters.map((filter) => (
           <Badge
             key={filter.key}
@@ -467,23 +570,27 @@ export default function Consolidations() {
                       <div className="flex items-center gap-3">
                         <h3 className="text-lg font-semibold">{consolidation.name}</h3>
                         <span className="font-mono text-sm text-muted-foreground">{consolidation.id}</span>
+                        {isExpanded && (
+                          <Badge variant="outline" className={cn('font-medium', statusConfig.class)}>
+                            {statusConfig.label}
+                          </Badge>
+                        )}
                       </div>
                       <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
-                        <span>{consolidation.prs.length} PRs</span>
+                        <span>Created by {consolidation.createdBy}</span>
                         <span>•</span>
-                        <span>${consolidation.totalValue.toLocaleString()}</span>
+                        <span>{consolidation.itemCount} Items</span>
                         <span>•</span>
-                        <span className="flex items-center gap-1">
-                          <Factory className="h-3.5 w-3.5" />
-                          {consolidation.plants} Plants
-                        </span>
+                        <span>{consolidation.category} Category</span>
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Badge variant="outline" className={cn('font-medium', statusConfig.class)}>
-                      {statusConfig.label}
-                    </Badge>
+                    {!isExpanded && (
+                      <Badge variant="outline" className={cn('font-medium', statusConfig.class)}>
+                        {statusConfig.label}
+                      </Badge>
+                    )}
                     <Button
                       variant="ghost"
                       size="icon"
@@ -497,96 +604,237 @@ export default function Consolidations() {
                   </div>
                 </div>
 
-                {/* AI Confidence Bar */}
-                <div className="mt-5">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">AI Confidence</span>
-                    <div className="flex items-center gap-2">
-                      <span className={cn(
-                        'text-sm font-bold font-mono',
-                        confidenceLevel === 'high' && 'text-emerald-400',
-                        confidenceLevel === 'medium' && 'text-amber-400',
-                        confidenceLevel === 'low' && 'text-slate-400'
-                      )}>
-                        {consolidation.confidence}%
-                      </span>
-                      <Badge variant="outline" className={cn(
-                        'text-xs',
-                        confidenceLevel === 'high' && 'text-emerald-400 border-emerald-400/30',
-                        confidenceLevel === 'medium' && 'text-amber-400 border-amber-400/30',
-                        confidenceLevel === 'low' && 'text-slate-400 border-slate-400/30'
-                      )}>
-                        {confidenceLevel === 'high' ? 'High' : confidenceLevel === 'medium' ? 'Medium' : 'Low'}
-                      </Badge>
-                    </div>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                    <div
-                      className={cn('h-2 rounded-full transition-all', getConfidenceColor(consolidation.confidence))}
-                      style={{ width: `${consolidation.confidence}%` }}
-                    />
-                  </div>
-                </div>
-
                 {/* Expanded Content */}
                 {isExpanded && (
                   <div className="mt-6 space-y-6">
-                    {/* AI Rationale Section */}
-                    <div>
-                      <div className="flex items-center gap-2 mb-4">
-                        <Brain className="h-4 w-4 text-primary" />
-                        <span className="font-semibold">AI Rationale</span>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <Info className="h-3.5 w-3.5 text-muted-foreground" />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p className="max-w-xs">
-                              These are the reasons why the AI grouped these PRs together.
-                            </p>
-                          </TooltipContent>
-                        </Tooltip>
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-3">
+                      <Button variant="outline" className="gap-2">
+                        <XCircle className="h-4 w-4" />
+                        Reject & Dissolve
+                      </Button>
+                      <Button className="gap-2 bg-primary hover:bg-primary/90">
+                        <Check className="h-4 w-4" />
+                        Approve Group
+                      </Button>
+                    </div>
+
+                    {/* Value KPI Cards */}
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <div className="rounded-lg border bg-muted/20 p-4">
+                        <p className="text-sm text-muted-foreground">Total Estimated Value</p>
+                        <p className="text-3xl font-bold mt-1">${consolidation.totalValue.toLocaleString()}</p>
                       </div>
-                      <div className="grid gap-4 sm:grid-cols-3">
-                        {consolidation.rationale.map((item, idx) => (
-                          <div key={idx} className="rounded-lg border bg-muted/30 p-4">
-                            <div className="flex items-center justify-between mb-2">
-                              <div className="flex items-center gap-2">
-                                {item.type === 'vendor' && <Zap className="h-4 w-4 text-muted-foreground" />}
-                                {item.type === 'category' && <Layers className="h-4 w-4 text-muted-foreground" />}
-                                {item.type === 'delivery' && <Calendar className="h-4 w-4 text-muted-foreground" />}
-                                <span className="font-medium text-sm">{item.label}</span>
-                              </div>
-                              <span className="font-mono text-sm font-bold">{item.score}%</span>
+                      <div className="rounded-lg border bg-muted/20 p-4">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Projected Savings</p>
+                            <div className="flex items-baseline gap-2 mt-1">
+                              <p className="text-3xl font-bold">${consolidation.savings.toLocaleString()}</p>
+                              <span className="text-emerald-400 font-medium">{consolidation.savingsPercent}%</span>
                             </div>
-                            <p className="text-sm text-muted-foreground">{item.description}</p>
                           </div>
-                        ))}
+                          <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                            <Package className="h-5 w-5 text-emerald-400" />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="rounded-lg border bg-muted/20 p-4">
+                        <p className="text-sm text-muted-foreground">Vendor Overlap Score</p>
+                        <div className="flex items-baseline gap-2 mt-1">
+                          <p className="text-3xl font-bold">{consolidation.vendorOverlap}%</p>
+                          <span className="text-muted-foreground text-sm">High Match</span>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Included Purchase Requisitions */}
+                    {/* AI Analysis & Logic Section */}
                     <div>
-                      <h4 className="font-semibold mb-3">Included Purchase Requisitions</h4>
-                      <div className="rounded-lg border divide-y">
-                        {consolidation.prs.map((pr) => (
-                          <div key={pr.id} className="flex items-center justify-between p-4">
-                            <div className="flex items-center gap-4">
-                              <span className="font-mono text-sm font-medium">{pr.id}</span>
-                              <span className="text-sm">{pr.item}</span>
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2">
+                          <Sparkles className="h-4 w-4 text-primary" />
+                          <span className="font-semibold">AI Analysis & Logic</span>
+                        </div>
+                        <Button variant="link" className="text-primary gap-1 p-0 h-auto">
+                          View Logic Details
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                      
+                      <div className="grid gap-4 sm:grid-cols-3">
+                        {/* Confidence Score Breakdown */}
+                        <div className="rounded-lg border bg-muted/20 p-4">
+                          <div className="flex items-start justify-between mb-3">
+                            <div>
+                              <p className="font-semibold">Confidence Score</p>
+                              <p className="text-xs text-muted-foreground mt-0.5">Based on historical data & constraints.</p>
                             </div>
-                            <div className="flex items-center gap-6 text-sm">
-                              <span className="flex items-center gap-1.5 text-muted-foreground">
-                                <Factory className="h-3.5 w-3.5" />
-                                {pr.plant}
+                            <CircularProgress value={consolidation.confidence} />
+                          </div>
+                          <div className="space-y-2 mt-4">
+                            <div className="flex items-center justify-between text-sm">
+                              <div className="flex items-center gap-2">
+                                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                                <span>Vendor Capability</span>
+                              </div>
+                              <span className="text-emerald-400 font-medium">+{consolidation.confidenceBreakdown.vendorCapability.score} pts</span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                              <div className="flex items-center gap-2">
+                                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                                <span>Category Match</span>
+                              </div>
+                              <span className="text-emerald-400 font-medium">+{consolidation.confidenceBreakdown.categoryMatch.score} pts</span>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                              <div className="flex items-center gap-2">
+                                {consolidation.confidenceBreakdown.dateAlignment.positive ? (
+                                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                                ) : (
+                                  <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
+                                )}
+                                <span>Date Alignment</span>
+                              </div>
+                              <span className={consolidation.confidenceBreakdown.dateAlignment.positive ? 'text-emerald-400 font-medium' : 'text-amber-400 font-medium'}>
+                                {consolidation.confidenceBreakdown.dateAlignment.score > 0 ? '+' : ''}{consolidation.confidenceBreakdown.dateAlignment.score} pts
                               </span>
-                              <span className="font-mono">${pr.value.toLocaleString()}</span>
-                              <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                                Exclude
-                              </Button>
                             </div>
                           </div>
-                        ))}
+                        </div>
+
+                        {/* Top Vendor Matches */}
+                        <div className="rounded-lg border bg-muted/20 p-4">
+                          <p className="font-semibold mb-4">Top Vendor Matches</p>
+                          <div className="space-y-3">
+                            {consolidation.topVendors.map((vendor, idx) => (
+                              <div key={idx} className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                  <Avatar className="h-8 w-8 bg-slate-700">
+                                    <AvatarFallback className="text-xs font-medium bg-slate-700 text-slate-200">
+                                      {vendor.code}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  <div>
+                                    <p className="text-sm font-medium">{vendor.name}</p>
+                                    <p className="text-xs text-emerald-400">{vendor.fulfillment}% Fulfillment</p>
+                                  </div>
+                                </div>
+                                <CheckCircle2 className="h-4 w-4 text-primary" />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Potential Conflicts */}
+                        {consolidation.potentialConflict?.hasConflict ? (
+                          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+                            <div className="flex items-center gap-2 text-amber-400 mb-3">
+                              <AlertTriangle className="h-4 w-4" />
+                              <p className="font-semibold">Potential Conflicts</p>
+                            </div>
+                            <p className="text-sm text-muted-foreground leading-relaxed">
+                              {consolidation.potentialConflict.message.split('4 days earlier')[0]}
+                              <span className="font-semibold text-foreground">4 days earlier</span>
+                              {consolidation.potentialConflict.message.split('4 days earlier')[1]}
+                            </p>
+                            <Button variant="link" className="text-primary gap-1 p-0 h-auto mt-3 text-sm">
+                              REVIEW ITEM #{consolidation.potentialConflict.prId}
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4">
+                            <div className="flex items-center gap-2 text-emerald-400 mb-3">
+                              <CheckCircle2 className="h-4 w-4" />
+                              <p className="font-semibold">No Conflicts Detected</p>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              All items in this group have compatible delivery dates, vendor requirements, and specifications.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Purchase Requisitions Table */}
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <h4 className="font-semibold">Purchase Requisitions ({consolidation.prs.length})</h4>
+                        <div className="flex items-center gap-2">
+                          <Button variant="ghost" size="sm">Filter</Button>
+                          <Button variant="ghost" size="sm">Columns</Button>
+                        </div>
+                      </div>
+                      <div className="rounded-lg border overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-muted/30 hover:bg-muted/30">
+                              <TableHead className="w-12">
+                                <Checkbox />
+                              </TableHead>
+                              <TableHead className="font-semibold text-muted-foreground">PR ID</TableHead>
+                              <TableHead className="font-semibold text-muted-foreground">Description</TableHead>
+                              <TableHead className="font-semibold text-muted-foreground">Requester</TableHead>
+                              <TableHead className="font-semibold text-muted-foreground">Plant</TableHead>
+                              <TableHead className="font-semibold text-muted-foreground text-right">Qty</TableHead>
+                              <TableHead className="font-semibold text-muted-foreground">Delivery</TableHead>
+                              <TableHead className="font-semibold text-muted-foreground w-24">Actions</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {consolidation.prs.map((pr) => (
+                              <TableRow key={pr.id} className={pr.hasWarning ? 'border-l-2 border-l-amber-500' : ''}>
+                                <TableCell>
+                                  <Checkbox />
+                                </TableCell>
+                                <TableCell className="font-mono font-medium">{pr.id}</TableCell>
+                                <TableCell>
+                                  <div>
+                                    <p className="font-medium">{pr.item}</p>
+                                    <p className="text-xs text-muted-foreground">{pr.subtext}</p>
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex items-center gap-2">
+                                    <Avatar className="h-6 w-6">
+                                      <AvatarFallback className={cn(
+                                        'text-xs font-medium',
+                                        pr.requesterCode === 'JD' && 'bg-blue-500/20 text-blue-400',
+                                        pr.requesterCode === 'SM' && 'bg-emerald-500/20 text-emerald-400',
+                                        pr.requesterCode === 'RK' && 'bg-purple-500/20 text-purple-400',
+                                        pr.requesterCode === 'AL' && 'bg-amber-500/20 text-amber-400',
+                                        !['JD', 'SM', 'RK', 'AL'].includes(pr.requesterCode) && 'bg-slate-500/20 text-slate-400'
+                                      )}>
+                                        {pr.requesterCode}
+                                      </AvatarFallback>
+                                    </Avatar>
+                                    <span className="text-sm">{pr.requester}</span>
+                                  </div>
+                                </TableCell>
+                                <TableCell className="text-muted-foreground">{pr.plant}</TableCell>
+                                <TableCell className="text-right font-mono">{pr.qty.toLocaleString()}</TableCell>
+                                <TableCell>
+                                  <div className="flex items-center gap-1">
+                                    <span className={pr.hasWarning ? 'text-amber-400' : 'text-muted-foreground'}>
+                                      {pr.delivery}
+                                    </span>
+                                    {pr.hasWarning && <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />}
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex items-center gap-1">
+                                    <Button variant="ghost" size="icon" className="h-7 w-7">
+                                      <MinusCircle className="h-4 w-4 text-muted-foreground" />
+                                    </Button>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7">
+                                      <MoreVertical className="h-4 w-4 text-muted-foreground" />
+                                    </Button>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
                       </div>
                     </div>
 
@@ -595,7 +843,7 @@ export default function Consolidations() {
                       <h4 className="font-semibold mb-3">Suggested Vendors</h4>
                       <div className="flex flex-wrap gap-2">
                         {consolidation.suggestedVendors.map((vendor) => (
-                          <Badge key={vendor} variant="outline" className="bg-muted/30">
+                          <Badge key={vendor} variant="outline" className="bg-muted/30 py-1.5 px-3">
                             {vendor}
                           </Badge>
                         ))}
@@ -635,6 +883,39 @@ export default function Consolidations() {
                           Approve & Create RFQ
                         </Button>
                       </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Collapsed summary */}
+                {!isExpanded && (
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium">AI Confidence</span>
+                      <div className="flex items-center gap-2">
+                        <span className={cn(
+                          'text-sm font-bold font-mono',
+                          confidenceLevel === 'high' && 'text-emerald-400',
+                          confidenceLevel === 'medium' && 'text-amber-400',
+                          confidenceLevel === 'low' && 'text-slate-400'
+                        )}>
+                          {consolidation.confidence}%
+                        </span>
+                        <Badge variant="outline" className={cn(
+                          'text-xs',
+                          confidenceLevel === 'high' && 'text-emerald-400 border-emerald-400/30',
+                          confidenceLevel === 'medium' && 'text-amber-400 border-amber-400/30',
+                          confidenceLevel === 'low' && 'text-slate-400 border-slate-400/30'
+                        )}>
+                          {confidenceLevel === 'high' ? 'High' : confidenceLevel === 'medium' ? 'Medium' : 'Low'}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                      <div
+                        className={cn('h-2 rounded-full transition-all', getConfidenceColor(consolidation.confidence))}
+                        style={{ width: `${consolidation.confidence}%` }}
+                      />
                     </div>
                   </div>
                 )}
