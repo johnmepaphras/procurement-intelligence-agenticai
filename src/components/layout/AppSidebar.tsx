@@ -42,6 +42,13 @@ const NAV_ITEMS: NavItem[] = [
     section: 'main',
   },
   {
+    title: 'PR List',
+    href: '/pr-list',
+    icon: ClipboardList,
+    roles: ['admin', 'manager', 'buyer', 'viewer'],
+    section: 'main',
+  },
+  {
     title: 'Consolidations',
     href: '/consolidations',
     icon: Layers,
