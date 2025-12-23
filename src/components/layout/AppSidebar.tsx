@@ -57,6 +57,13 @@ const NAV_ITEMS: NavItem[] = [
     section: 'main',
   },
   {
+    title: 'Consolidation Review',
+    href: '/consolidation-review',
+    icon: Layers,
+    roles: ['admin', 'manager'],
+    section: 'main',
+  },
+  {
     title: 'Approvals',
     href: '/approvals',
     icon: CheckCircle,

@@ -12,6 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import Requisitions from "./pages/Requisitions";
 import PRList from "./pages/PRList";
 import Consolidations from "./pages/Consolidations";
+import ConsolidationReviewPage from "./pages/ConsolidationReviewPage";
 import Approvals from "./pages/Approvals";
 import Analytics from "./pages/Analytics";
 import AuditTrail from "./pages/AuditTrail";
@@ -38,6 +39,7 @@ const App = () => (
                 <Route path="/requisitions" element={<Requisitions />} />
                 <Route path="/pr-list" element={<PRList />} />
                 <Route path="/consolidations" element={<Consolidations />} />
+                <Route path="/consolidation-review" element={<ConsolidationReviewPage />} />
                 <Route path="/approvals" element={<Approvals />} />
                 <Route path="/analytics" element={<Analytics />} />
               <Route path="/audit" element={<AuditTrail />} />
