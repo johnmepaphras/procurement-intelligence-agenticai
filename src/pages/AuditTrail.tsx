@@ -336,34 +336,134 @@ export default function AuditTrail() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Audit Trail</h1>
-          <p className="text-muted-foreground">Complete compliance log of all procurement decisions and actions</p>
+          <h1 className="text-2xl font-bold tracking-tight">Audit & Compliance Log</h1>
+          <p className="text-muted-foreground">System-wide immutable history of procurement decisions, human interventions, and AI interactions.</p>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">
-              <Download className="mr-2 h-4 w-4" />
-              Export Audit Log
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="bg-popover">
-            <DropdownMenuItem onClick={() => handleExport('csv')}>
-              <FileSpreadsheet className="mr-2 h-4 w-4" />
-              Export as CSV
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => handleExport('json')}>
-              <FileText className="mr-2 h-4 w-4" />
-              Export as JSON
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => handleExport('pdf')}>
-              <ClipboardList className="mr-2 h-4 w-4" />
-              Export as PDF
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center gap-2">
+          <Button variant="outline">
+            <AlertTriangle className="mr-2 h-4 w-4" />
+            Help Guide
+          </Button>
+        </div>
       </div>
+
+      {/* Filter Bar */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search Request ID, User, or Keyword..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-sm text-muted-foreground">FILTER BY:</span>
+              
+              {/* Date Filter */}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-9">
+                    <Calendar className="mr-2 h-4 w-4" />
+                    {dateRange.from ? format(dateRange.from, 'MMM d') + ' - ' + (dateRange.to ? format(dateRange.to, 'MMM d') : '') : 'Date: Last 24 Hours'}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 bg-popover" align="start">
+                  <div className="p-3 border-b space-y-2">
+                    <p className="text-sm font-medium">Quick select</p>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={() => setQuickDateRange(1)}>24h</Button>
+                      <Button variant="outline" size="sm" onClick={() => setQuickDateRange(7)}>7d</Button>
+                      <Button variant="outline" size="sm" onClick={() => setQuickDateRange(30)}>30d</Button>
+                    </div>
+                  </div>
+                  <CalendarComponent
+                    mode="range"
+                    selected={{ from: dateRange.from, to: dateRange.to }}
+                    onSelect={(range) => setDateRange({ from: range?.from, to: range?.to })}
+                  />
+                </PopoverContent>
+              </Popover>
+
+              {/* Role Filter */}
+              <Select value={roleFilter} onValueChange={setRoleFilter}>
+                <SelectTrigger className="w-[130px] h-9">
+                  <SelectValue placeholder="Role: All Roles" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover">
+                  <SelectItem value="all">All Roles</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="manager">Manager</SelectItem>
+                  <SelectItem value="buyer">Buyer</SelectItem>
+                  <SelectItem value="system">System</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {/* Action Filter */}
+              <Select value={actionFilter} onValueChange={setActionFilter}>
+                <SelectTrigger className="w-[140px] h-9">
+                  <SelectValue placeholder="Action: All Types" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover">
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="consolidation_approved">Approved</SelectItem>
+                  <SelectItem value="consolidation_rejected">Rejected</SelectItem>
+                  <SelectItem value="auto_approved">Auto-Approved</SelectItem>
+                  <SelectItem value="admin_override">Admin Override</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {/* Override Filter */}
+              <Button 
+                variant={overrideCount > 0 ? 'default' : 'outline'} 
+                size="sm" 
+                className="h-9 gap-1.5"
+              >
+                Override: Any
+                <AlertTriangle className="h-3.5 w-3.5" />
+              </Button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" className="h-9">
+                    <Download className="mr-2 h-4 w-4" />
+                    Export Log
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="bg-popover">
+                  <DropdownMenuItem onClick={() => handleExport('csv')}>
+                    <FileSpreadsheet className="mr-2 h-4 w-4" />
+                    Export as CSV
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('json')}>
+                    <FileText className="mr-2 h-4 w-4" />
+                    Export as JSON
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('pdf')}>
+                    <ClipboardList className="mr-2 h-4 w-4" />
+                    Export as PDF
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+
+          {(searchQuery || actionFilter !== 'all' || roleFilter !== 'all' || dateRange.from) && (
+            <div className="mt-3 pt-3 border-t">
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
+                <XCircle className="mr-1.5 h-3.5 w-3.5" />
+                Reset
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-4">
@@ -529,49 +629,30 @@ export default function AuditTrail() {
       </Card>
 
       {/* Audit Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <ClipboardList className="h-5 w-5" />
-                Audit Entries
-              </CardTitle>
-              <CardDescription>
-                Showing {filteredEntries.length} of {MOCK_AUDIT_ENTRIES.length} entries
-              </CardDescription>
-            </div>
-            <Badge variant="outline" className="font-mono">
-              <Clock className="mr-1 h-3 w-3" />
-              {sortDirection === 'desc' ? 'Newest first' : 'Oldest first'}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto border rounded-lg">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/50">
-                  <TableHead className="w-[180px]">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="-ml-3 h-8 font-semibold"
-                      onClick={() => handleSort('timestamp')}
-                    >
-                      Timestamp
-                      <ArrowUpDown className="ml-2 h-3 w-3" />
-                    </Button>
-                  </TableHead>
-                  <TableHead>Action</TableHead>
-                  <TableHead>User / Role</TableHead>
-                  <TableHead>Affected PRs / RFQs</TableHead>
-                  <TableHead className="text-center">AI Score</TableHead>
-                  <TableHead className="text-center">Override</TableHead>
-                  <TableHead className="max-w-[300px]">Details</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+      <div className="overflow-x-auto border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/50">
+              <TableHead className="w-[140px]">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-3 h-8 font-semibold text-xs"
+                  onClick={() => handleSort('timestamp')}
+                >
+                  TIMESTAMP
+                  <ArrowUpDown className="ml-2 h-3 w-3" />
+                </Button>
+              </TableHead>
+              <TableHead className="text-xs">ACTOR / ROLE</TableHead>
+              <TableHead className="text-xs">ACTION TYPE</TableHead>
+              <TableHead className="text-xs">ENTITY ID</TableHead>
+              <TableHead className="text-xs">AI CONFIDENCE</TableHead>
+              <TableHead className="text-xs text-center">OVERRIDE</TableHead>
+              <TableHead className="text-xs text-center">DETAILS</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
                 {filteredEntries.map((entry) => {
                   const actionConfig = ACTION_CONFIG[entry.action] || {
                     label: entry.action,
@@ -689,22 +770,23 @@ export default function AuditTrail() {
             </Table>
           </div>
 
-          {/* Compliance Footer */}
-          <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground border-t pt-4">
-            <div className="flex items-center gap-4">
-              <span>Audit ID: {filteredEntries[0]?.id || 'N/A'}</span>
-              <Separator orientation="vertical" className="h-4" />
-              <span>Retention: 7 years</span>
-              <Separator orientation="vertical" className="h-4" />
-              <span>Last sync: {format(new Date(), 'MMM d, yyyy HH:mm')}</span>
+          {/* Pagination */}
+          <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+            <span>Rows per page: 10 • Showing 1-{filteredEntries.length} of 2,453</span>
+            <div className="flex items-center gap-1">
+              <Button variant="outline" size="icon" className="h-8 w-8" disabled>
+                <ArrowUpDown className="h-4 w-4 rotate-90" />
+              </Button>
+              <Button variant="default" size="icon" className="h-8 w-8">1</Button>
+              <Button variant="outline" size="icon" className="h-8 w-8">2</Button>
+              <Button variant="outline" size="icon" className="h-8 w-8">3</Button>
+              <span className="px-2">...</span>
+              <Button variant="outline" size="icon" className="h-8 w-8">12</Button>
+              <Button variant="outline" size="icon" className="h-8 w-8">
+                <ArrowUpDown className="h-4 w-4 -rotate-90" />
+              </Button>
             </div>
-            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
-              <CheckCircle className="h-3 w-3 mr-1" />
-              SOC 2 Compliant
-            </Badge>
           </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

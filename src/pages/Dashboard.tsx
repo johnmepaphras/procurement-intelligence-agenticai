@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   TrendingUp,
@@ -13,14 +14,34 @@ import {
   BarChart3,
   PieChart,
   Activity,
+  Download,
+  Sparkles,
+  Zap,
+  Eye,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 import {
   AreaChart,
   Area,
@@ -98,6 +119,13 @@ const MOCK_PENDING_ACTIONS = [
   { id: '1', type: 'approval', title: 'High-value RFQ approval', description: 'CG-2024-002 ($234K) requires manager sign-off', priority: 'high' },
   { id: '2', type: 'review', title: 'Low confidence alert', description: 'CG-2024-004 at 72% - manual review recommended', priority: 'medium' },
   { id: '3', type: 'feedback', title: 'AI learning opportunity', description: 'Recent pattern detected - feedback requested', priority: 'low' },
+];
+
+const MOCK_RECENT_ACTIVITY = [
+  { id: '1', eventType: 'Auto-Consolidation', description: 'Grouped 14 PRs for "Office Monitors"', user: 'System (AI)', time: '12 min ago', status: 'Review' },
+  { id: '2', eventType: 'Manager Approval', description: 'Approved CG-2024-007 for RFQ creation', user: 'Michael Torres', time: '28 min ago', status: 'Completed' },
+  { id: '3', eventType: 'Feedback Submitted', description: 'Buyer modified consolidation grouping', user: 'Emily Johnson', time: '1 hour ago', status: 'Applied' },
+  { id: '4', eventType: 'High Value Alert', description: 'CG-2024-012 exceeds $250K threshold', user: 'System (AI)', time: '2 hours ago', status: 'Pending' },
 ];
 
 // ============ Components ============
@@ -210,29 +238,70 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const { user, canApprove, hasPermission } = useAuth();
   const isViewer = user?.role === 'viewer';
+  const [dateRange, setDateRange] = useState('30d');
+  const [department, setDepartment] = useState('all');
+  const [criticality, setCriticality] = useState('high');
+
+  const handleExport = () => {
+    toast.success('Export initiated', { description: 'Report will be downloaded shortly' });
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Procurement Dashboard</h1>
-          <p className="text-muted-foreground">
-            {isViewer ? 'Read-only view of procurement metrics' : `Welcome back, ${user?.name}`}
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">Dashboard Overview</h1>
+          <p className="text-muted-foreground">Real-time insights and AI decision support.</p>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="gap-1.5 border-success/30 bg-success/5 text-success">
             <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-            AI Active
+            System Operational
           </Badge>
-          {!isViewer && (
-            <Button onClick={() => navigate('/consolidations')}>
-              <Layers className="mr-2 h-4 w-4" />
-              Review Consolidations
-            </Button>
-          )}
+          <Button variant="outline" onClick={handleExport}>
+            <Download className="mr-2 h-4 w-4" />
+            Export Report
+          </Button>
         </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Select value={dateRange} onValueChange={setDateRange}>
+          <SelectTrigger className="w-[140px] bg-primary text-primary-foreground">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7d">Last 7 Days</SelectItem>
+            <SelectItem value="30d">Last 30 Days</SelectItem>
+            <SelectItem value="90d">Last 90 Days</SelectItem>
+            <SelectItem value="1y">Last Year</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={department} onValueChange={setDepartment}>
+          <SelectTrigger className="w-[160px]">
+            <SelectValue placeholder="All Departments" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Departments</SelectItem>
+            <SelectItem value="engineering">Engineering</SelectItem>
+            <SelectItem value="it">IT Operations</SelectItem>
+            <SelectItem value="manufacturing">Manufacturing</SelectItem>
+            <SelectItem value="facilities">Facilities</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={criticality} onValueChange={setCriticality}>
+          <SelectTrigger className="w-[150px]">
+            <SelectValue placeholder="Criticality" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Levels</SelectItem>
+            <SelectItem value="high">Criticality: High</SelectItem>
+            <SelectItem value="medium">Criticality: Medium</SelectItem>
+            <SelectItem value="low">Criticality: Low</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* KPI Cards */}
@@ -382,16 +451,49 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Bottom Section */}
+      {/* Middle Section - Charts */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Consolidation Acceptance Rate */}
+        {/* PR Volume & Consolidation */}
+        <Card className="lg:col-span-2">
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  PR Volume & Consolidation
+                </CardTitle>
+                <CardDescription>Incoming requisitions vs. consolidated groups over time</CardDescription>
+              </div>
+              <div className="flex items-center gap-4 text-xs">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-muted-foreground/40" /> Incoming
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Consolidated
+                </span>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[280px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={MOCK_PR_VOLUME} barGap={4}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" vertical={false} />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} width={40} />
+                  <Tooltip content={<ChartTooltip />} />
+                  <Bar dataKey="PRs" name="Incoming" fill="hsl(var(--muted-foreground) / 0.4)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="consolidated" name="Consolidated" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* AI Acceptance Rate - Donut */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <PieChart className="h-4 w-4 text-muted-foreground" />
-              Acceptance Rate
-            </CardTitle>
-            <CardDescription>AI recommendation outcomes</CardDescription>
+            <CardTitle className="text-base">AI Acceptance Rate</CardTitle>
+            <CardDescription>Consolidations accepted by buyers</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-center">
@@ -399,88 +501,133 @@ export default function Dashboard() {
                 <ResponsiveContainer width="100%" height="100%">
                   <RechartsPie>
                     <Pie
-                      data={MOCK_ACCEPTANCE_RATE.slice(-1).map(d => [
-                        { name: 'Accepted', value: d.accepted, fill: 'hsl(var(--success))' },
-                        { name: 'Modified', value: d.modified, fill: 'hsl(var(--warning))' },
-                        { name: 'Rejected', value: d.rejected, fill: 'hsl(var(--destructive))' },
-                      ]).flat()}
+                      data={[
+                        { name: 'Accepted', value: 88, fill: 'hsl(var(--primary))' },
+                        { name: 'Modified', value: 12, fill: 'hsl(var(--muted))' },
+                      ]}
                       cx="50%"
                       cy="50%"
-                      innerRadius={50}
-                      outerRadius={70}
-                      paddingAngle={3}
+                      innerRadius={55}
+                      outerRadius={75}
+                      paddingAngle={2}
                       dataKey="value"
                     >
-                      {MOCK_CONSOLIDATION_STATUS.map((_, index) => (
-                        <Cell key={index} />
-                      ))}
                     </Pie>
                   </RechartsPie>
                 </ResponsiveContainer>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-3xl font-bold">88%</span>
-                  <span className="text-xs text-muted-foreground">Accepted</span>
+                  <span className="text-xs text-muted-foreground">High Confidence</span>
                 </div>
               </div>
             </div>
             <div className="mt-4 space-y-2">
-              {[
-                { label: 'Accepted as-is', value: '88%', color: 'bg-success' },
-                { label: 'Modified', value: '8%', color: 'bg-warning' },
-                { label: 'Rejected', value: '4%', color: 'bg-destructive' },
-              ].map((item) => (
-                <div key={item.label} className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2">
-                    <span className={cn('h-2 w-2 rounded-full', item.color)} />
-                    {item.label}
-                  </span>
-                  <span className="font-medium">{item.value}</span>
-                </div>
-              ))}
+              <div className="flex items-center justify-between text-sm">
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-primary" />
+                  Accepted without changes
+                </span>
+                <span className="font-mono font-medium">1,204</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-muted" />
+                  Modified by Human
+                </span>
+                <span className="font-mono font-medium">164</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Bottom Section */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Cumulative Savings Trend */}
+        <Card>
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base">Cumulative Savings Trend</CardTitle>
+              <Button variant="link" size="sm" className="text-primary h-auto p-0">
+                View Report
+              </Button>
+            </div>
+            <CardDescription>Estimated savings from consolidation volume discounts</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[180px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={MOCK_SAVINGS_TREND}>
+                  <defs>
+                    <linearGradient id="savingsGradient2" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--success))" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="hsl(var(--success))" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <Area 
+                    type="monotone" 
+                    dataKey="savings" 
+                    stroke="hsl(var(--success))" 
+                    fill="url(#savingsGradient2)" 
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
 
-        {/* Recent Consolidations */}
+        {/* Recent System Activity */}
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <div>
-              <CardTitle className="text-base">Recent Consolidations</CardTitle>
-              <CardDescription>AI-generated groupings for review</CardDescription>
-            </div>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/consolidations')}>
-              View All
-              <ArrowRight className="ml-1 h-4 w-4" />
+            <CardTitle className="text-base">Recent System Activity</CardTitle>
+            <Button variant="link" size="sm" className="text-primary h-auto p-0" onClick={() => navigate('/audit')}>
+              View Audit Log <ArrowRight className="ml-1 h-4 w-4" />
             </Button>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              {MOCK_RECENT_CONSOLIDATIONS.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-                      <Layers className="h-4 w-4 text-primary" />
-                    </div>
-                    <div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-xs">EVENT TYPE</TableHead>
+                  <TableHead className="text-xs">DESCRIPTION</TableHead>
+                  <TableHead className="text-xs">USER/SYSTEM</TableHead>
+                  <TableHead className="text-xs">TIME</TableHead>
+                  <TableHead className="text-xs">STATUS</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {MOCK_RECENT_ACTIVITY.map((activity) => (
+                  <TableRow key={activity.id}>
+                    <TableCell>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium">{item.name}</span>
-                        <span className="font-mono text-xs text-muted-foreground">{item.id}</span>
+                        <Sparkles className="h-4 w-4 text-primary" />
+                        <span className="text-sm">{activity.eventType}</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        {item.prCount} PRs • ${item.value.toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <ConfidenceBadge score={item.confidence} />
-                    <StatusBadge status={item.status} />
-                  </div>
-                </div>
-              ))}
-            </div>
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
+                      {activity.description}
+                    </TableCell>
+                    <TableCell className="text-sm">{activity.user}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{activity.time}</TableCell>
+                    <TableCell>
+                      <Badge 
+                        variant="outline" 
+                        className={cn(
+                          'text-xs',
+                          activity.status === 'Review' && 'bg-primary/10 text-primary',
+                          activity.status === 'Completed' && 'bg-success/10 text-success',
+                          activity.status === 'Applied' && 'bg-emerald-500/10 text-emerald-600',
+                          activity.status === 'Pending' && 'bg-amber-500/10 text-amber-600'
+                        )}
+                      >
+                        {activity.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </div>
