@@ -10,6 +10,7 @@ import { AppLayout } from "@/components/layout";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Requisitions from "./pages/Requisitions";
+import PRList from "./pages/PRList";
 import Consolidations from "./pages/Consolidations";
 import Approvals from "./pages/Approvals";
 import Analytics from "./pages/Analytics";
@@ -32,9 +33,10 @@ const App = () => (
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route element={<AppLayout />}>
-                <Route path="/" element={<Dashboard />} />
+              <Route path="/" element={<Dashboard />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/requisitions" element={<Requisitions />} />
+                <Route path="/pr-list" element={<PRList />} />
                 <Route path="/consolidations" element={<Consolidations />} />
                 <Route path="/approvals" element={<Approvals />} />
                 <Route path="/analytics" element={<Analytics />} />
