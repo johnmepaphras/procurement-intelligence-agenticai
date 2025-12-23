@@ -11,6 +11,7 @@ import {
   Menu,
   SlidersHorizontal,
   LogOut,
+  Cog,
 } from 'lucide-react';
 import { useAuth, ROLE_LABELS } from '@/contexts/AuthContext';
 import { UserRole } from '@/types';
@@ -80,16 +81,16 @@ const NAV_ITEMS: NavItem[] = [
   },
   // Admin only
   {
-    title: 'Audit Trail',
-    href: '/audit',
-    icon: ClipboardList,
+    title: 'Rules Engine',
+    href: '/rules-engine',
+    icon: Cog,
     roles: ['admin'],
     section: 'admin',
   },
   {
-    title: 'Preferences & Rules',
-    href: '/settings',
-    icon: SlidersHorizontal,
+    title: 'Audit Trail',
+    href: '/audit',
+    icon: ClipboardList,
     roles: ['admin'],
     section: 'admin',
   },

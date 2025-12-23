@@ -16,6 +16,8 @@ import ConsolidationReviewPage from "./pages/ConsolidationReviewPage";
 import Approvals from "./pages/Approvals";
 import Analytics from "./pages/Analytics";
 import AuditTrail from "./pages/AuditTrail";
+import RulesEngine from "./pages/RulesEngine";
+import CreateRule from "./pages/CreateRule";
 import Settings from "./pages/Settings";
 import Help from "./pages/Help";
 import Feedback from "./pages/Feedback";
@@ -43,6 +45,8 @@ const App = () => (
                 <Route path="/approvals" element={<Approvals />} />
                 <Route path="/analytics" element={<Analytics />} />
               <Route path="/audit" element={<AuditTrail />} />
+              <Route path="/rules-engine" element={<RulesEngine />} />
+              <Route path="/rules-engine/new" element={<CreateRule />} />
               <Route path="/feedback" element={<Feedback />} />
               <Route path="/settings" element={<Settings />} />
                 <Route path="/help" element={<Help />} />
