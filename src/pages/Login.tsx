@@ -6,11 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { Loader2, AlertCircle, Boxes, KeyRound } from 'lucide-react';
-import { cn } from '@/lib/utils';
+
+// Mock credentials - only these will work
+const VALID_CREDENTIALS = {
+  email: 'admin@procuralq.com',
+  password: 'Rr5424@tysw12345',
+};
 
 export default function Login() {
   const navigate = useNavigate();
@@ -18,7 +22,6 @@ export default function Login() {
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [selectedRole, setSelectedRole] = useState<UserRole>('buyer');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,17 +45,19 @@ export default function Login() {
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     try {
-      // Mock login - in production this would validate credentials
-      login(selectedRole);
-      navigate('/dashboard', { replace: true });
+      // Validate against mock credentials
+      if (email.toLowerCase() === VALID_CREDENTIALS.email.toLowerCase() && password === VALID_CREDENTIALS.password) {
+        login('admin');
+        navigate('/dashboard', { replace: true });
+      } else {
+        setError('Invalid email or password. Please check your credentials.');
+      }
     } catch (err) {
       setError('An error occurred during login. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
-
-  const roles: UserRole[] = ['admin', 'manager', 'buyer', 'viewer'];
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-muted/30 p-4">
@@ -100,7 +105,7 @@ export default function Login() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="name@company.com"
+                  placeholder="admin@procuralq.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isLoading}
@@ -116,18 +121,18 @@ export default function Login() {
                   <Label htmlFor="password" className="text-sm font-medium">
                     Password
                   </Label>
-                  <button
+                  <Button
                     type="button"
-                    className="text-xs text-primary hover:text-primary/80 transition-colors"
-                    onClick={() => {/* Placeholder for forgot password */}}
+                    variant="link"
+                    className="h-auto p-0 text-xs text-muted-foreground hover:text-primary"
                   >
                     Forgot password?
-                  </button>
+                  </Button>
                 </div>
                 <Input
                   id="password"
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="••••••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isLoading}
@@ -136,36 +141,10 @@ export default function Login() {
                 />
               </div>
 
-              {/* Role Selection (Demo Only) */}
-              <div className="space-y-2">
-                <Label htmlFor="role" className="text-sm font-medium">
-                  Demo Role
-                  <span className="ml-2 text-xs text-muted-foreground font-normal">
-                    (for demonstration)
-                  </span>
-                </Label>
-                <Select
-                  value={selectedRole}
-                  onValueChange={(value) => setSelectedRole(value as UserRole)}
-                  disabled={isLoading}
-                >
-                  <SelectTrigger id="role" className="h-10">
-                    <SelectValue placeholder="Select a role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roles.map((role) => (
-                      <SelectItem key={role} value={role}>
-                        {ROLE_LABELS[role]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Login Button */}
+              {/* Submit Button */}
               <Button
                 type="submit"
-                className="w-full h-10 font-medium"
+                className="w-full h-10"
                 disabled={isLoading}
               >
                 {isLoading ? (
@@ -178,29 +157,23 @@ export default function Login() {
                 )}
               </Button>
 
-              {/* SSO Divider */}
-              <div className="relative my-4">
-                <div className="absolute inset-0 flex items-center">
-                  <Separator className="w-full" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">
-                    Or continue with
-                  </span>
-                </div>
-              </div>
+              <Separator className="my-4" />
 
               {/* SSO Placeholder */}
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full h-10"
-                disabled
-              >
-                <KeyRound className="mr-2 h-4 w-4" />
-                Enterprise SSO
-                <span className="ml-2 text-xs text-muted-foreground">(Coming Soon)</span>
-              </Button>
+              <div className="space-y-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full h-10"
+                  disabled
+                >
+                  <KeyRound className="mr-2 h-4 w-4" />
+                  Sign in with SSO
+                </Button>
+                <p className="text-xs text-center text-muted-foreground">
+                  SSO integration available for enterprise customers
+                </p>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -208,9 +181,13 @@ export default function Login() {
         {/* Footer */}
         <p className="text-center text-xs text-muted-foreground">
           By signing in, you agree to our{' '}
-          <button className="text-primary hover:underline">Terms of Service</button>
-          {' '}and{' '}
-          <button className="text-primary hover:underline">Privacy Policy</button>
+          <Button variant="link" className="h-auto p-0 text-xs">
+            Terms of Service
+          </Button>{' '}
+          and{' '}
+          <Button variant="link" className="h-auto p-0 text-xs">
+            Privacy Policy
+          </Button>
         </p>
       </div>
     </div>
