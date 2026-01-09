@@ -7,8 +7,10 @@ import {
   Clock,
   Check,
   Package,
-  Armchair,
-  Monitor,
+  Settings2,
+  Zap,
+  AlertTriangle,
+  Beaker,
   Wrench,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,7 +18,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Tooltip,
@@ -24,48 +25,69 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
-// Mock review items
+// Mock review items - Domain relevant procurement categories
 const REVIEW_ITEMS = [
   {
     id: '401',
-    title: 'Office Furniture',
-    description: 'Consolidate 3 items from Herman Miller.',
+    title: 'Industrial Fasteners Category',
+    description: 'Consolidate 8 items from Grainger Inc.',
     confidence: 'high',
     status: 'pending',
-    icon: Armchair,
-    iconBg: 'bg-cyan-500/20',
-    iconColor: 'text-cyan-400',
+    icon: Settings2,
+    totalValue: 45200,
+    vendor: 'Grainger Inc.',
   },
   {
     id: '402',
-    title: 'IT Equipment Bundle',
-    description: 'Consolidate 15 items based on Vendor: Dell.',
+    title: 'Precision Bearings Order',
+    description: 'Consolidate 6 items based on Vendor: SKF Bearings.',
     confidence: 'medium',
     status: 'rejected',
-    icon: Monitor,
-    iconBg: 'bg-blue-500/20',
-    iconColor: 'text-blue-400',
+    icon: Settings2,
+    totalValue: 34800,
+    vendor: 'SKF Bearings',
   },
   {
     id: '403',
-    title: 'Maintenance Supplies',
-    description: 'Consolidate 8 items from Grainger.',
+    title: 'Electrical Components Batch',
+    description: 'Consolidate 5 items from Siemens AG.',
     confidence: 'high',
     status: 'pending',
-    icon: Wrench,
-    iconBg: 'bg-amber-500/20',
-    iconColor: 'text-amber-400',
+    icon: Zap,
+    totalValue: 78500,
+    vendor: 'Siemens AG',
   },
   {
     id: '404',
-    title: 'Packaging Materials',
-    description: 'Consolidate 12 items across 3 plants.',
+    title: 'Safety Equipment Bundle',
+    description: 'Consolidate 6 items across 4 plants.',
     confidence: 'high',
     status: 'approved',
-    icon: Package,
-    iconBg: 'bg-emerald-500/20',
-    iconColor: 'text-emerald-400',
+    icon: AlertTriangle,
+    totalValue: 18200,
+    vendor: '3M Safety',
+  },
+  {
+    id: '405',
+    title: 'Consumables Monthly Order',
+    description: 'Consolidate 4 items from Shell Lubricants.',
+    confidence: 'high',
+    status: 'pending',
+    icon: Beaker,
+    totalValue: 12400,
+    vendor: 'Shell Lubricants',
+  },
+  {
+    id: '406',
+    title: 'Maintenance Supplies',
+    description: 'Consolidate 12 items from MSC Industrial.',
+    confidence: 'medium',
+    status: 'pending',
+    icon: Wrench,
+    totalValue: 28500,
+    vendor: 'MSC Industrial',
   },
 ];
 
@@ -89,14 +111,14 @@ const FEEDBACK_HISTORY = [
 
 function ConfidenceBadge({ level }: { level: string }) {
   const config = {
-    high: { label: 'High Confidence', class: 'bg-emerald-500 text-white' },
-    medium: { label: 'Medium Confidence', class: 'bg-amber-500 text-white' },
-    low: { label: 'Low Confidence', class: 'bg-slate-500 text-white' },
+    high: { label: 'High Confidence', class: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' },
+    medium: { label: 'Medium Confidence', class: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30' },
+    low: { label: 'Low Confidence', class: 'bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/30' },
   };
   const c = config[level as keyof typeof config] || config.low;
   
   return (
-    <Badge className={cn('text-xs font-medium', c.class)}>
+    <Badge variant="outline" className={cn('text-xs font-medium', c.class)}>
       {c.label}
     </Badge>
   );
@@ -105,14 +127,14 @@ function ConfidenceBadge({ level }: { level: string }) {
 function StatusBadge({ status }: { status: string }) {
   if (status === 'rejected') {
     return (
-      <Badge className="bg-red-500/10 text-red-400 border-0 text-xs">
+      <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30 text-xs">
         REJECTED
       </Badge>
     );
   }
   if (status === 'approved') {
     return (
-      <Badge className="bg-emerald-500/10 text-emerald-400 border-0 text-xs">
+      <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-xs">
         APPROVED
       </Badge>
     );
@@ -122,11 +144,32 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function ConsolidationReviewPage() {
   const [selectedItem, setSelectedItem] = useState(REVIEW_ITEMS[1]); // Default to rejected item
-  const [feedbackText, setFeedbackText] = useState('Separate laptops from monitors. They belong to different hardware categories and budgets.');
+  const [feedbackText, setFeedbackText] = useState('Separate ball bearings from roller bearings. They require different vendor certifications and lead times.');
   const [showFeedbackPanel, setShowFeedbackPanel] = useState(true);
   const [simulationActive, setSimulationActive] = useState(true);
+  const [items, setItems] = useState(REVIEW_ITEMS);
 
   const Icon = selectedItem.icon;
+
+  const handleSubmitFeedback = () => {
+    if (!feedbackText.trim()) {
+      toast.error('Feedback required', {
+        description: 'Please provide feedback to help improve AI recommendations.',
+      });
+      return;
+    }
+
+    setItems(prev => prev.map(item => 
+      item.id === selectedItem.id ? { ...item, status: 'modified' } : item
+    ));
+
+    toast.success('✅ Feedback Submitted Successfully', {
+      description: 'Your feedback has been recorded. The AI will learn from your input.',
+      duration: 5000,
+    });
+    
+    setShowFeedbackPanel(false);
+  };
 
   return (
     <div className="flex h-[calc(100vh-4rem)] gap-6">
@@ -134,58 +177,57 @@ export default function ConsolidationReviewPage() {
       <div className="w-80 flex-shrink-0">
         <h1 className="text-2xl font-bold mb-6">Consolidation Review</h1>
         
-        <div className="space-y-4">
-          {REVIEW_ITEMS.map((item) => {
-            const ItemIcon = item.icon;
-            const isSelected = selectedItem.id === item.id;
-            
-            return (
-              <Card
-                key={item.id}
-                className={cn(
-                  'cursor-pointer transition-all hover:border-primary/50',
-                  isSelected && 'ring-2 ring-primary border-primary'
-                )}
-                onClick={() => {
-                  setSelectedItem(item);
-                  setShowFeedbackPanel(true);
-                }}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between mb-3">
-                    <ConfidenceBadge level={item.confidence} />
-                    <span className="text-sm text-muted-foreground">#{item.id}</span>
-                  </div>
-                  
-                  <h3 className="font-semibold text-lg mb-1">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-4">{item.description}</p>
-                  
-                  {/* Placeholder image area */}
-                  <div className={cn(
-                    'h-20 rounded-lg mb-4 flex items-center justify-center',
-                    item.iconBg
-                  )}>
-                    <ItemIcon className={cn('h-8 w-8', item.iconColor)} />
-                  </div>
-                  
-                  <Button 
-                    variant="outline" 
-                    className="w-full text-primary border-primary/30 hover:bg-primary/10"
-                  >
-                    Review
-                  </Button>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+        <ScrollArea className="h-[calc(100vh-8rem)]">
+          <div className="space-y-4 pr-4">
+            {items.map((item) => {
+              const ItemIcon = item.icon;
+              const isSelected = selectedItem.id === item.id;
+              
+              return (
+                <Card
+                  key={item.id}
+                  className={cn(
+                    'cursor-pointer transition-all hover:border-primary/50',
+                    isSelected && 'ring-2 ring-primary border-primary'
+                  )}
+                  onClick={() => {
+                    setSelectedItem(item);
+                    setShowFeedbackPanel(true);
+                  }}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <ConfidenceBadge level={item.confidence} />
+                      <span className="text-sm text-muted-foreground font-mono">#{item.id}</span>
+                    </div>
+                    
+                    <h3 className="font-semibold text-base mb-1">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground mb-4">{item.description}</p>
+                    
+                    {/* Icon area */}
+                    <div className="h-16 rounded-lg mb-4 flex items-center justify-center bg-primary/5 dark:bg-primary/10 border border-border">
+                      <ItemIcon className="h-7 w-7 text-primary" />
+                    </div>
+                    
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                    >
+                      Review
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </ScrollArea>
       </div>
 
       {/* Right Panel - AI Learning Feedback */}
       {showFeedbackPanel && (
-        <div className="flex-1 bg-card rounded-lg border border-border/50 overflow-hidden flex flex-col">
+        <div className="flex-1 bg-card rounded-lg border overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="flex items-start justify-between p-6 border-b border-border/50">
+          <div className="flex items-start justify-between p-6 border-b">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <Brain className="h-5 w-5 text-primary" />
@@ -213,13 +255,10 @@ export default function ConsolidationReviewPage() {
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
                   Reference Context
                 </h3>
-                <div className="rounded-lg border bg-muted/20 p-4">
+                <div className="rounded-lg border bg-muted/30 p-4">
                   <div className="flex items-start gap-4">
-                    <div className={cn(
-                      'h-14 w-14 rounded-lg flex items-center justify-center flex-shrink-0',
-                      selectedItem.iconBg
-                    )}>
-                      <Icon className={cn('h-7 w-7', selectedItem.iconColor)} />
+                    <div className="h-14 w-14 rounded-lg flex items-center justify-center flex-shrink-0 bg-primary/10 border border-border">
+                      <Icon className="h-7 w-7 text-primary" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
@@ -227,7 +266,7 @@ export default function ConsolidationReviewPage() {
                         <StatusBadge status={selectedItem.status} />
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">
-                        AI Recommendation: {selectedItem.description} Total Value: $45,000.
+                        AI Recommendation: {selectedItem.description} Total Value: ${selectedItem.totalValue.toLocaleString()}.
                       </p>
                     </div>
                   </div>
@@ -254,12 +293,12 @@ export default function ConsolidationReviewPage() {
                     placeholder="Enter your feedback or correction..."
                     value={feedbackText}
                     onChange={(e) => setFeedbackText(e.target.value)}
-                    className="min-h-[100px] bg-muted/30 resize-none pr-32"
+                    className="min-h-[100px] resize-none pr-32"
                   />
                   <Button
                     variant="outline"
                     size="sm"
-                    className="absolute bottom-3 right-3 gap-1.5 text-primary border-primary/30 hover:bg-primary/10"
+                    className="absolute bottom-3 right-3 gap-1.5"
                     onClick={() => setSimulationActive(true)}
                   >
                     <Sparkles className="h-3.5 w-3.5" />
@@ -285,11 +324,11 @@ export default function ConsolidationReviewPage() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border bg-slate-900/50 overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-2 bg-slate-800/50 border-b border-slate-700/50">
-                    <span className="text-xs text-muted-foreground font-mono">preview.logic</span>
+                <div className="rounded-lg border overflow-hidden bg-slate-950 dark:bg-slate-900">
+                  <div className="flex items-center justify-between px-4 py-2 bg-slate-900 dark:bg-slate-800 border-b border-slate-800 dark:border-slate-700">
+                    <span className="text-xs text-slate-400 font-mono">preview.logic</span>
                     {simulationActive && (
-                      <Badge className="bg-cyan-500/10 text-cyan-400 border-cyan-500/30 text-xs">
+                      <Badge className="bg-cyan-500/20 text-cyan-400 border-cyan-500/40 text-xs">
                         Active Simulation
                       </Badge>
                     )}
@@ -297,15 +336,15 @@ export default function ConsolidationReviewPage() {
                   <div className="p-4 font-mono text-sm leading-relaxed">
                     <div>
                       <span className="text-purple-400">IF</span>
-                      <span className="text-foreground"> Category </span>
+                      <span className="text-slate-200"> Category </span>
                       <span className="text-cyan-400">==</span>
-                      <span className="text-amber-400"> "Hardware"</span>
+                      <span className="text-amber-400"> "Bearings"</span>
                     </div>
                     <div className="pl-4">
                       <span className="text-purple-400">AND</span>
-                      <span className="text-foreground"> Subtype </span>
+                      <span className="text-slate-200"> Subtype </span>
                       <span className="text-cyan-400">IN</span>
-                      <span className="text-amber-400"> ["Laptop", "Monitor"]</span>
+                      <span className="text-amber-400"> ["Ball", "Roller", "Thrust"]</span>
                     </div>
                     <div>
                       <span className="text-purple-400">THEN</span>
@@ -314,14 +353,14 @@ export default function ConsolidationReviewPage() {
                     </div>
                     <div className="pl-4">
                       <span className="text-blue-400">BY</span>
-                      <span className="text-foreground"> Subtype</span>
+                      <span className="text-slate-200"> Subtype</span>
                     </div>
                   </div>
-                  <div className="px-4 py-3 bg-primary/5 border-t border-primary/20">
+                  <div className="px-4 py-3 bg-primary/10 border-t border-primary/20">
                     <div className="flex items-start gap-2">
                       <Info className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                       <p className="text-xs text-primary">
-                        This rule will be tested against incoming requisitions for Vendor 'Dell' before being fully deployed to production.
+                        This rule will be tested against incoming requisitions for Vendor '{selectedItem.vendor}' before being fully deployed to production.
                       </p>
                     </div>
                   </div>
@@ -335,7 +374,7 @@ export default function ConsolidationReviewPage() {
                   {FEEDBACK_HISTORY.map((item) => (
                     <div key={item.id} className="flex items-start gap-3">
                       <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-slate-700 text-xs">
+                        <AvatarFallback className="bg-primary/10 text-primary text-xs">
                           {item.initials}
                         </AvatarFallback>
                       </Avatar>
@@ -354,11 +393,11 @@ export default function ConsolidationReviewPage() {
           </ScrollArea>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 p-4 border-t border-border/50 bg-muted/20">
+          <div className="flex items-center justify-end gap-3 p-4 border-t bg-muted/30">
             <Button variant="outline" onClick={() => setShowFeedbackPanel(false)}>
               Cancel
             </Button>
-            <Button className="gap-2">
+            <Button className="gap-2" onClick={handleSubmitFeedback}>
               <Check className="h-4 w-4" />
               Submit Feedback
             </Button>
