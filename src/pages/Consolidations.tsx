@@ -56,6 +56,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 // Mock consolidation data with full details
 const MOCK_CONSOLIDATIONS = [
@@ -340,13 +341,77 @@ export default function Consolidations() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Record<string, string>>({});
+  const [consolidations, setConsolidations] = useState(MOCK_CONSOLIDATIONS);
+
+  // Handle approve action
+  const handleApprove = (consolidation: typeof MOCK_CONSOLIDATIONS[0]) => {
+    setConsolidations((prev) => prev.filter((c) => c.id !== consolidation.id));
+    setExpandedId(null);
+    setSelectedIds((prev) => {
+      const newSet = new Set(prev);
+      newSet.delete(consolidation.id);
+      return newSet;
+    });
+    
+    toast.success('✅ Consolidation Approved Successfully', {
+      description: `${consolidation.id} (${consolidation.name}) has been approved. RFQ #RFQ-${Date.now().toString().slice(-6)} has been created and sent to ${consolidation.suggestedVendors[0]}.`,
+      duration: 5000,
+    });
+  };
+
+  // Handle reject action
+  const handleReject = (consolidation: typeof MOCK_CONSOLIDATIONS[0]) => {
+    const feedbackText = feedback[consolidation.id];
+    
+    if (!feedbackText?.trim()) {
+      toast.error('Feedback Required', {
+        description: 'Please provide feedback explaining why this consolidation is being rejected.',
+        duration: 4000,
+      });
+      return;
+    }
+
+    setConsolidations((prev) => prev.filter((c) => c.id !== consolidation.id));
+    setExpandedId(null);
+    setSelectedIds((prev) => {
+      const newSet = new Set(prev);
+      newSet.delete(consolidation.id);
+      return newSet;
+    });
+    setFeedback((prev) => {
+      const newFeedback = { ...prev };
+      delete newFeedback[consolidation.id];
+      return newFeedback;
+    });
+    
+    toast.error('Consolidation Rejected', {
+      description: `${consolidation.id} has been rejected and returned for revision. The AI will learn from your feedback.`,
+      duration: 5000,
+    });
+  };
+
+  // Handle bulk approve
+  const handleBulkApprove = () => {
+    const selectedCount = selectedIds.size;
+    const selectedConsolidations = consolidations.filter((c) => selectedIds.has(c.id));
+    const totalValue = selectedConsolidations.reduce((sum, c) => sum + c.totalValue, 0);
+    
+    setConsolidations((prev) => prev.filter((c) => !selectedIds.has(c.id)));
+    setSelectedIds(new Set());
+    setExpandedId(null);
+    
+    toast.success(`✅ ${selectedCount} Consolidations Approved`, {
+      description: `RFQs have been created for ${selectedCount} groups totaling $${totalValue.toLocaleString()}. Vendors have been notified.`,
+      duration: 5000,
+    });
+  };
 
   // Calculate KPI values
-  const totalGroups = MOCK_CONSOLIDATIONS.length;
-  const totalSavings = MOCK_CONSOLIDATIONS.reduce((sum, c) => sum + c.savings, 0);
-  const avgConfidence = Math.round(
-    MOCK_CONSOLIDATIONS.reduce((sum, c) => sum + c.confidence, 0) / totalGroups
-  );
+  const totalGroups = consolidations.length;
+  const totalSavings = consolidations.reduce((sum, c) => sum + c.savings, 0);
+  const avgConfidence = totalGroups > 0 ? Math.round(
+    consolidations.reduce((sum, c) => sum + c.confidence, 0) / totalGroups
+  ) : 0;
 
   // Active filter chips
   const activeFilters: FilterChip[] = useMemo(() => {
@@ -369,7 +434,7 @@ export default function Consolidations() {
   };
 
   const filteredConsolidations = useMemo(() => {
-    return MOCK_CONSOLIDATIONS.filter((c) => {
+    return consolidations.filter((c) => {
       const matchesCategory = categoryFilter === 'all' || c.category === categoryFilter;
       const matchesConfidence = 
         confidenceFilter === 'all' || 
@@ -379,7 +444,7 @@ export default function Consolidations() {
       const matchesUrgency = urgencyFilter === 'all' || c.urgency === urgencyFilter;
       return matchesCategory && matchesConfidence && matchesUrgency;
     });
-  }, [categoryFilter, confidenceFilter, urgencyFilter]);
+  }, [consolidations, categoryFilter, confidenceFilter, urgencyFilter]);
 
   const toggleSelection = (id: string) => {
     const newSelection = new Set(selectedIds);
@@ -874,11 +939,18 @@ export default function Consolidations() {
                         <span>Delivery: {consolidation.deliveryStart} - {consolidation.deliveryEnd}</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <Button variant="outline" className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10">
+                        <Button 
+                          variant="outline" 
+                          className="gap-2 text-destructive border-destructive/30 hover:bg-destructive/10"
+                          onClick={() => handleReject(consolidation)}
+                        >
                           <XCircle className="h-4 w-4" />
                           Reject
                         </Button>
-                        <Button className="gap-2">
+                        <Button 
+                          className="gap-2"
+                          onClick={() => handleApprove(consolidation)}
+                        >
                           <Check className="h-4 w-4" />
                           Approve & Create RFQ
                         </Button>
@@ -942,7 +1014,10 @@ export default function Consolidations() {
               >
                 Dismiss All
               </Button>
-              <Button className="gap-2 bg-primary hover:bg-primary/90">
+              <Button 
+                className="gap-2 bg-primary hover:bg-primary/90"
+                onClick={handleBulkApprove}
+              >
                 <Check className="h-4 w-4" />
                 Create RFQ for Selected ({selectedIds.size})
               </Button>
