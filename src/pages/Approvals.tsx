@@ -341,10 +341,17 @@ export default function Approvals() {
     setSelectedQueueItem(nextApproval || null);
     setRationale('');
 
-    toast.success(
-      action === 'approve' ? 'Request approved' : 'Request rejected',
-      { description: `Consolidation ${selectedQueueItem.id} has been ${action === 'approve' ? 'approved' : 'rejected'}` }
-    );
+    if (action === 'approve') {
+      toast.success('✅ Request Approved Successfully', {
+        description: `Consolidation ${selectedQueueItem.id} (${selectedQueueItem.name}) has been approved and queued for RFQ creation.`,
+        duration: 5000,
+      });
+    } else {
+      toast.error('Request Rejected', {
+        description: `Consolidation ${selectedQueueItem.id} has been rejected and returned for revision.`,
+        duration: 5000,
+      });
+    }
   };
 
   const confirmAction = () => {
@@ -364,16 +371,22 @@ export default function Approvals() {
     setAuditTrail([newAuditEntry, ...auditTrail]);
     setApprovals(approvals.filter((a) => a.id !== selectedApproval.id));
 
-    toast.success(
-      actionType === 'approve'
-        ? 'Consolidation approved'
-        : actionType === 'reject'
-        ? 'Consolidation rejected'
-        : 'Admin override applied',
-      {
-        description: `${selectedApproval.id} has been ${actionType === 'approve' ? 'approved and queued for RFQ' : actionType === 'reject' ? 'rejected and returned' : 'overridden by admin'}`,
-      }
-    );
+    if (actionType === 'approve') {
+      toast.success('✅ Consolidation Approved Successfully', {
+        description: `${selectedApproval.id} (${selectedApproval.name}) has been approved and queued for RFQ creation. Total value: $${selectedApproval.totalValue.toLocaleString()}`,
+        duration: 5000,
+      });
+    } else if (actionType === 'reject') {
+      toast.error('Consolidation Rejected', {
+        description: `${selectedApproval.id} has been rejected and returned for revision.`,
+        duration: 5000,
+      });
+    } else {
+      toast.success('🛡️ Admin Override Applied', {
+        description: `${selectedApproval.id} has been force-approved by admin override.`,
+        duration: 5000,
+      });
+    }
 
     setSelectedApproval(null);
     setActionType(null);
