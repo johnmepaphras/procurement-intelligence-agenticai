@@ -1,4 +1,5 @@
-import { Bell, Search, Boxes, LogOut, User, Settings } from 'lucide-react';
+import { Bell, Search, LogOut, User, Settings } from 'lucide-react';
+import logo from '@/assets/logo.png';
 import { useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { useAuth, ROLE_LABELS, ROLE_COLORS } from '@/contexts/AuthContext';
