@@ -8,7 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, AlertCircle, Boxes, KeyRound } from 'lucide-react';
+import { Loader2, AlertCircle, KeyRound } from 'lucide-react';
+import logo from '@/assets/logo.png';
 
 // Mock credentials - only these will work
 const VALID_CREDENTIALS = {
