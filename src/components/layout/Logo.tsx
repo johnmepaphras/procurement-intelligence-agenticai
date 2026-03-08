@@ -1,5 +1,5 @@
-import { Brain } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import logo from '@/assets/logo.png';
 
 interface LogoProps {
   collapsed?: boolean;
@@ -9,10 +9,11 @@ interface LogoProps {
 export function Logo({ collapsed = false, className }: LogoProps) {
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <div className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-        <Brain className="h-5 w-5 text-primary-foreground" />
-        <div className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-success animate-pulse-subtle" />
-      </div>
+      <img 
+        src={logo} 
+        alt="ProcuraIQ" 
+        className="h-8 w-8 shrink-0 rounded-lg"
+      />
       {!collapsed && (
         <div className="flex flex-col">
           <span className="text-lg font-bold leading-none tracking-tight text-sidebar-foreground">
