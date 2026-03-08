@@ -1,4 +1,5 @@
-import { Bell, Search, Boxes, LogOut, User, Settings } from 'lucide-react';
+import { Bell, Search, LogOut, User, Settings } from 'lucide-react';
+import logo from '@/assets/logo.png';
 import { useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { useAuth, ROLE_LABELS, ROLE_COLORS } from '@/contexts/AuthContext';
@@ -57,9 +58,11 @@ export function AppHeader() {
       <div className="flex items-center gap-4">
         {/* Mobile Logo */}
         <div className="flex items-center gap-2 md:hidden">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-            <Boxes className="h-5 w-5 text-primary-foreground" />
-          </div>
+          <img 
+            src={logo} 
+            alt="ProcuraIQ" 
+            className="h-8 w-8 rounded-lg shrink-0"
+          />
           <span className="text-lg font-semibold">
             Procura<span className="text-primary">IQ</span>
           </span>
